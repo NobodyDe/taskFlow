@@ -1,29 +1,18 @@
-import { forwardRef, type ComponentPropsWithoutRef } from 'react'
+import type { ComponentProps } from 'react'
 
-interface InputElementProps extends ComponentPropsWithoutRef<'input'> {
-  placeholder: string
-  type: string
+interface InputElementProps extends ComponentProps<'input'> {
   error?: string
 }
 
-const InputElement = forwardRef<HTMLInputElement, InputElementProps>(function InputElement(
-  { placeholder, type = 'text', error, ...props },
-  ref
-) {
-  const hasError = Boolean(error)
+export default function InputElement({ error, className = '', ...props }: InputElementProps) {
   return (
-    <div>
+    <div className="text-left">
       <input
-        ref={ref}
-        type={type}
-        placeholder={placeholder}
-        className={`w-full h-11 bg-[#1A1A1A] border border-[#2A2A2A] rounded-lg px-3.5 text-white text-sm placeholder-[#FFFFFF30] focus:outline-none focus:border-[#FF6B1A99] transition-colors `}
-        autoFocus
+        aria-invalid={Boolean(error)}
+        className={`h-11 w-full rounded-lg border border-line bg-void px-3.5 text-sm text-foreground transition-colors outline-none placeholder:text-subtle focus:border-muted aria-invalid:border-danger ${className}`}
         {...props}
       />
-      {hasError && <p className="mt-1.5 text-sm text-red-500">{error}</p>}
+      {error && <p className="mt-1.5 text-xs text-danger">{error}</p>}
     </div>
   )
-})
-
-export default InputElement
+}

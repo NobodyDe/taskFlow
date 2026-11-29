@@ -1,16 +1,26 @@
-@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap');
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'Roboto', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
+
   --color-background: oklch(0.145 0 0);
   --color-secondary: #0d0d0d;
-  --color-foreground: #ffffff;
+  --color-foreground: #fafafa;
   --color-border: #1e1e1e;
   --color-hover: #1a1a1a;
+
+  --color-void: #000000;
+  --color-card: #0f0f0f;
+  --color-line: #262626;
+  --color-primary: #ededed;
+  --color-muted: #8f8f8f;
+  --color-subtle: #5c5c5c;
+  --color-danger: #f87171;
 }
 
 body {
   font-family: var(--font-sans);
   color: var(--color-foreground);
+  -webkit-font-smoothing: antialiased;
 }
