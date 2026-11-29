@@ -1,6 +1,5 @@
 import { Calendar, Flag, Plus, Tag, User, X } from 'lucide-react'
 import type { Priority } from '../../types/priority'
-import { useBoardStore } from '../../stores/useBoardStore'
 import { useRef, useState } from 'react'
 import { teamMembers } from '../ui/Header'
 import type { CardProps } from '../../types/CardProps'
@@ -19,11 +18,11 @@ export default function CreateCardModal({ columnId, onClose, onConfirm, columns 
   const tagInputRef = useRef<HTMLInputElement>(null)
 
   function addTags() {
-    const input = tagInputRef.current
+    const input = tagInputRef.current ?? null
 
-    if (!input.value.trim()) return
+    if (!input?.value.trim()) return
 
-    const formattdTag = input.value.trim().toLocaleLowerCase().replace(/\s+/g, '-')
+    const formattdTag = input?.value.trim().toLocaleLowerCase().replace(/\s+/g, '-')
 
     if (tags.includes(formattdTag)) {
       input.value = ''
