@@ -1,5 +1,5 @@
 import type { Project } from '../../types/Project'
-import api from '../axios'
+import { request } from '../request'
 
 export interface UpdateProjectPayload {
   projectId: string
@@ -8,12 +8,10 @@ export interface UpdateProjectPayload {
 }
 
 export class projectService {
-  static async getProjects(): Promise<Project[]> {
-    const { data } = await api.get<Project[]>('/projects')
-    return data
+  static async getProjects() {
+    return request<Project[]>('/projects')
   }
-  static async updateProject(payload: UpdateProjectPayload): Promise<void> {
-    const { data } = await api.patch('/projects', payload)
-    return data
+  static async updateProject(payload: UpdateProjectPayload) {
+    return request<Project>('/projects', { method: 'PATCH', body: payload })
   }
 }

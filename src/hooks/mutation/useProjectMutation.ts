@@ -1,4 +1,4 @@
-import { QueryClient, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { projectService, type UpdateProjectPayload } from '../../api/services/projectService'
 import type { Project } from '../../types/Project'
 
