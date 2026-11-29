@@ -1,185 +1,149 @@
-import { Check } from 'lucide-react'
-import ButtonContinue from '../common/ButtonContinue'
+import { useState } from 'react'
+import { useNavigate } from 'react-router'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+import Button from '../common/Button'
 import InputElement from '../common/InputElement'
 import PasswordInput from '../common/PasswordInput'
-import { useState } from 'react'
-import { zodResolver } from '@hookForm/resolvers/zod'
-import { useForm } from 'react-hook-form'
-import { z } from 'zod'
 import { useCreateAccount } from '../../hooks/mutation/useAuthMutation'
-import { useNavigate } from 'react-router'
+import { AuthHeading } from './AuthLayout'
 
-const avatarColors = [
-  { id: 'orange', value: '#FF6B1A' },
-  { id: 'blue', value: '#4F8EF7' },
-  { id: 'purple', value: '#9B5DE5' },
-  { id: 'green', value: '#00C896' },
-  { id: 'yellow', value: '#F7C948' },
-  { id: 'pink', value: '#E05C7A' },
-]
+const AVATAR_COLORS = ['#fafafa', '#4f8ef7', '#9b5de5', '#00c896', '#f7c948', '#e05c7a']
+
+const nameField = z
+  .string()
+  .min(3, 'Use pelo menos 3 caracteres.')
+  .regex(/^\D+$/, 'Não use números.')
 
 const accountSchema = z
   .object({
-    first_name: z
-      .string()
-      .min(3, 'Deve ter mais que 3 caracteres')
-      .regex(/^\D+$/, 'Não pode conter números'),
-    last_name: z
-      .string()
-      .min(3, 'Deve ter mais que 3 caracteres')
-      .regex(/^\D+$/, 'Não pode conter números'),
-    position: z
-      .string()
-      .min(3, 'Deve ter mais que 3 caracteres')
-      .regex(/^\D+$/, 'Não pode conter números'),
-    email: z.email().min(3, 'O email é obrigatório'),
-    password: z.string().min(8),
+    first_name: nameField,
+    last_name: nameField,
+    position: nameField,
+    email: z.email('Digite um email válido.'),
+    password: z.string().min(8, 'Use pelo menos 8 caracteres.'),
     confirmPassword: z.string(),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: 'As sennhas precisam ser iguais',
+    message: 'As senhas precisam ser iguais.',
     path: ['confirmPassword'],
   })
 
-type AccountSchemeProps = z.infer<typeof accountSchema>
+type AccountForm = z.infer<typeof accountSchema>
 
-export default function RegisterPage({ setStep }) {
-  const [selectedColor, setSelectedColor] = useState('#FF6B1A')
-  const { mutate: createAccount } = useCreateAccount()
+interface RegisterPageProps {
+  email: string
+  onLogin: () => void
+}
+
+export default function RegisterPage({ email, onLogin }: RegisterPageProps) {
+  const [avatarColor, setAvatarColor] = useState(AVATAR_COLORS[0])
+  const [serverError, setServerError] = useState('')
+  const { mutate: createAccount, isPending } = useCreateAccount()
   const navigate = useNavigate()
   const {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<AccountSchemeProps>({
+  } = useForm<AccountForm>({
     resolver: zodResolver(accountSchema),
+    defaultValues: { email },
   })
 
-  function handleCreateAccont(data: AccountSchemeProps) {
-    const payload = {
-      first_name: data.first_name,
-      last_name: data.last_name,
-      initials: `${data.first_name.charAt(0)}${data.last_name.charAt(0)}`,
-      position: data.position,
-      color_hex: selectedColor,
-      email: data.email,
-      password: data.password,
-    }
-    createAccount(payload, {
-      onSuccess: (data) => {
-        console.log('Conta criada:', data)
-        navigate('/', { replace: true })
+  function handleCreateAccount(data: AccountForm) {
+    createAccount(
+      {
+        first_name: data.first_name,
+        last_name: data.last_name,
+        initials: `${data.first_name.charAt(0)}${data.last_name.charAt(0)}`,
+        position: data.position,
+        color_hex: avatarColor,
+        email: data.email,
+        password: data.password,
       },
-      onError: (error) => {
-        console.log(error)
-      },
-    })
+      {
+        onSuccess: () => navigate('/', { replace: true }),
+        onError: () => setServerError('Não foi possível criar a conta. Tente novamente.'),
+      }
+    )
   }
 
   return (
-    <form onSubmit={handleSubmit(handleCreateAccont, (errors) => console.log(errors))}>
-      <h2 className="text-white text-[22px] font-normal mb-6">Crie sua conta</h2>
-
-      <div className="space-y-4 mb-6">
-        {/* First name & Last name */}
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <InputElement
-              type="text"
-              placeholder="Primeiro nome"
-              {...register('first_name', { required: 'O primeiro nome é obrigatório' })}
-              error={errors.first_name?.message}
-            />
-          </div>
-          <div>
-            <InputElement
-              type="text"
-              placeholder="Ultimo nome"
-              {...register('last_name', { required: 'O ultimo nome é obrigatório' })}
-              error={errors.last_name?.message}
-            />
-          </div>
-        </div>
-
-        {/* Email */}
-        <div>
+    <>
+      <AuthHeading title="Criar conta" subtitle="Leva menos de um minuto." />
+      <form onSubmit={handleSubmit(handleCreateAccount)} className="grid gap-2">
+        <div className="grid grid-cols-2 gap-2">
           <InputElement
-            type="email"
-            placeholder="name@company.com"
-            {...register('email', { required: 'O email é obrigatório' })}
-            error={errors.email?.message}
+            placeholder="Nome"
+            autoFocus
+            {...register('first_name')}
+            error={errors.first_name?.message}
           />
-          {/* {errors.email && <p className="text-[#E05C7A] text-xs mt-1.5">{errors.email}</p>} */}
-        </div>
-
-        {/* Position */}
-        <div>
           <InputElement
-            type="text"
-            placeholder="e.g. Frontend Developer"
-            {...register('position', { required: 'A posição é obrigatória' })}
-            error={errors.position?.message}
+            placeholder="Sobrenome"
+            {...register('last_name')}
+            error={errors.last_name?.message}
           />
         </div>
+        <InputElement
+          type="email"
+          placeholder="nome@empresa.com"
+          {...register('email')}
+          error={errors.email?.message}
+        />
+        <InputElement
+          placeholder="Cargo, ex: Frontend Developer"
+          {...register('position')}
+          error={errors.position?.message}
+        />
 
-        {/* Avatar color */}
-        <div>
-          <label className="block text-xs text-[#FFFFFF70] mb-3">Avatar color</label>
-          <div className="flex gap-3">
-            {avatarColors.map((color) => {
-              const isSelected = selectedColor === color.value
-              return (
-                <button
-                  key={color.id}
-                  type="button"
-                  onClick={() => setSelectedColor(color.value)}
-                  className="w-6 h-6 rounded-full relative transition-all delay-100"
-                  style={{
-                    backgroundColor: color.value,
-                    outline: isSelected ? '2px solid #FFFFFF' : 'none',
-                    outlineOffset: '2px',
-                  }}
-                >
-                  {isSelected && (
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <Check size={12} className="text-white drop-shadow-lg" />
-                    </div>
-                  )}
-                </button>
-              )
-            })}
+        <div className="flex items-center justify-between py-1.5">
+          <span className="text-[13px] text-muted">Cor do avatar</span>
+          <div className="flex gap-2">
+            {AVATAR_COLORS.map((color) => (
+              <button
+                key={color}
+                type="button"
+                aria-label={`Cor ${color}`}
+                aria-pressed={avatarColor === color}
+                onClick={() => setAvatarColor(color)}
+                className="size-[18px] rounded-full outline-offset-2 aria-pressed:outline-1 aria-pressed:outline-foreground"
+                style={{ backgroundColor: color }}
+              />
+            ))}
           </div>
         </div>
 
-        {/* Password & Confirm password */}
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <PasswordInput
-              autoComplete="new-password"
-              {...register('password', { required: 'A Senha é obrigatoria' })}
-              error={errors.password?.message}
-            />
-          </div>
-          <div>
-            <PasswordInput
-              placeholder="Confirme a senha"
-              autoComplete="confirm-password"
-              {...register('confirmPassword', { required: 'Confirma a senha é obrigatorio' })}
-              error={errors.confirmPassword?.message}
-            />
-          </div>
+        <div className="grid grid-cols-2 gap-2">
+          <PasswordInput
+            autoComplete="new-password"
+            {...register('password')}
+            error={errors.password?.message}
+          />
+          <PasswordInput
+            placeholder="Confirmar"
+            autoComplete="new-password"
+            {...register('confirmPassword')}
+            error={errors.confirmPassword?.message}
+          />
         </div>
 
-        <ButtonContinue type="submit" placeholder={'Criar conta'} />
-      </div>
-
-      {/* Bottom link */}
-      <p className="text-center text-xs text-[#FFFFFF40]">
-        Já tem uma conta?{' '}
-        <button onClick={() => setStep('email')} className="text-[#FF6B1A] hover:underline">
-          Faça login
+        {serverError && <p className="text-left text-xs text-danger">{serverError}</p>}
+        <Button type="submit" disabled={isPending} className="mt-2">
+          Criar conta
+        </Button>
+      </form>
+      <p className="mt-5 text-sm text-muted">
+        Já tem conta?{' '}
+        <button
+          type="button"
+          onClick={onLogin}
+          className="font-medium text-foreground hover:underline"
+        >
+          Entrar
         </button>
       </p>
-    </form>
+    </>
   )
 }

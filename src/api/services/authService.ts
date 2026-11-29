@@ -1,7 +1,6 @@
 import Cookies from 'js-cookie'
 
 import { useAuthStore } from '../../stores/useAuthStore'
-import { authApi } from '../authAPi'
 import api from '../axios'
 
 interface CheckEmailResponse {
@@ -33,13 +32,13 @@ export class AuthService {
     useAuthStore.getState().setAccessToken(token)
   }
   static async checkEmail(email: string): Promise<CheckEmailResponse> {
-    const { data } = await authApi.post<CheckEmailResponse>('/auth/check-email', { email })
+    const { data } = await api.post<CheckEmailResponse>('/auth/check-email', { email })
 
     return data
   }
 
   static async auth(email: string, password: string) {
-    await authApi.post<AuthResponse>('/auth/login', { email, password })
+    await api.post<AuthResponse>('/auth/login', { email, password })
     AuthService.syncAccessTokenFromCookie()
   }
   static async refreshToken() {
@@ -48,11 +47,7 @@ export class AuthService {
   }
 
   static async createAccount(payload: CreateAccountPayload) {
-    try {
-      await authApi.post<AuthResponse>('/auth/create-account', payload)
-      AuthService.syncAccessTokenFromCookie()
-    } catch (error) {
-      console.log(error)
-    }
+    await api.post<AuthResponse>('/auth/create-account', payload)
+    AuthService.syncAccessTokenFromCookie()
   }
 }
