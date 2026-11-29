@@ -56,7 +56,6 @@ export default function RegisterPage({ email, onLogin }: RegisterPageProps) {
       {
         first_name: data.first_name,
         last_name: data.last_name,
-        initials: `${data.first_name.charAt(0)}${data.last_name.charAt(0)}`,
         position: data.position,
         color_hex: avatarColor,
         email: data.email,
