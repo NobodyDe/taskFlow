@@ -7,7 +7,7 @@
 - **Styling:** Tailwind CSS v4 (`@tailwindcss/vite` plugin) + `tailwind-variants`
 - **State:** Zustand v5 (client state), TanStack React Query v5 (server state)
 - **Routing:** React Router v7 (`createBrowserRouter`)
-- **HTTP:** Axios (interceptors for auth token / refresh)
+- **HTTP:** native `fetch` via `request<T>()` in `src/api/request.ts`
 - **Icons:** Lucide React
 - **Formatting:** Prettier, **no semicolons**, single quotes
 - **Linting:** ESLint flat config with `typescript-eslint`
@@ -28,8 +28,8 @@ There are **no tests** in this project (no test runner configured).
 
 ```
 src/
-  api/               # Axios instance + service classes
-    axios.ts         # Instance with request/response interceptors
+  api/               # request() wrapper + service classes
+    request.ts       # fetch wrapper: credentials, auth header, JSON, ApiError
     services/        # AuthService, projectService, userService
   components/
     auth/            # AuthProvider, LoadingScreen
@@ -96,11 +96,11 @@ src/
 
 ### API Layer
 
-- **Axios instance** in `src/api/axios.ts` with `withCredentials: true`.
-- **Request interceptor** attaches `Authorization: Bearer <token>` from Zustand store.
-- **Response interceptor** handles 401 auto-refresh (excludes `/auth/login`, `/auth/check-email`, `/auth/refresh`).
-- **Service classes** use `static` methods (e.g. `AuthService.refreshToken()`).
-- **Object services** for non-auth APIs (e.g. `projectService.getProjects()`).
+- **Native `fetch`** wrapped by `request<T>(path, { method, body, params })` in `src/api/request.ts`. No HTTP library.
+- `request` always sends `credentials: 'include'` (refresh token cookie is httpOnly, API is on another origin), attaches `Authorization: Bearer <token>` from the Zustand store, serializes `body` as JSON and builds query strings from `params`.
+- Non-2xx responses throw `ApiError` (`status`, `data`), so React Query `onError` fires. Never call `fetch` directly from services.
+- 401 auto-refresh is not implemented yet; when added, it belongs inside `request`.
+- **Service classes** in `src/api/services/` use `static` methods that return `request<T>(...)` (e.g. `AuthService.refreshToken()`, `projectService.getProjects()`).
 
 ### React Query
 
@@ -113,11 +113,11 @@ src/
 
 - Stores in `src/stores/` using `create<Interface>()((set) => ({ ... }))`.
 - **Board store** uses a Redux-style `dispatch(action)` pattern for complex state transitions.
-- Access store inside interceptors via `useAuthStore.getState()` (not the hook).
+- Access store outside React (e.g. in `request.ts`) via `useAuthStore.getState()` (not the hook).
 
 ### Error Handling
 
-- API calls wrapped in try/catch in services.
+- Services don't catch errors; `ApiError` propagates to React Query.
 - Mutation errors handled via `onError` callback in the consuming component.
 - No global error boundaries currently implemented.
 - `console.log` allowed but triggers ESLint `no-console` warning.
@@ -139,5 +139,6 @@ src/
 ## Common Gotchas
 
 - `AuthProvider` wraps `RouterProvider` — the router is inside the auth context, so any navigation must happen inside providers.
-- The axios refresh interceptor explicitly excludes `/auth/refresh` from retry logic to prevent infinite loops.
+- `fetch` does not reject on 4xx/5xx; `request` throws `ApiError` on `!response.ok`. Keep it that way or mutations will report success on failures.
+- When 401 auto-refresh is added to `request`, exclude `/auth/*` routes from the retry to prevent infinite loops.
 - When adding Tailwind classes, make sure they exist in the v4 default theme or are defined in `@theme` in `style.css`.

@@ -1,7 +1,7 @@
 import Cookies from 'js-cookie'
 
 import { useAuthStore } from '../../stores/useAuthStore'
-import api from '../axios'
+import { request } from '../request'
 
 interface CheckEmailResponse {
   userEmailExist: boolean
@@ -10,15 +10,10 @@ interface CheckEmailResponse {
 export interface CreateAccountPayload {
   first_name: string
   last_name: string
-  initials: string
   position: string
   color_hex: string
   email: string
   password: string
-}
-
-interface AuthResponse {
-  access_token: string
 }
 
 export class AuthService {
@@ -31,23 +26,23 @@ export class AuthService {
     }
     useAuthStore.getState().setAccessToken(token)
   }
-  static async checkEmail(email: string): Promise<CheckEmailResponse> {
-    const { data } = await api.post<CheckEmailResponse>('/auth/check-email', { email })
 
-    return data
+  static async checkEmail(email: string) {
+    return request<CheckEmailResponse>('/auth/check-email', { method: 'POST', body: { email } })
   }
 
   static async auth(email: string, password: string) {
-    await api.post<AuthResponse>('/auth/login', { email, password })
+    await request('/auth/login', { method: 'POST', body: { email, password } })
     AuthService.syncAccessTokenFromCookie()
   }
+
   static async refreshToken() {
-    await api.post<AuthResponse>('/auth/refresh')
+    await request('/auth/refresh', { method: 'POST' })
     AuthService.syncAccessTokenFromCookie()
   }
 
   static async createAccount(payload: CreateAccountPayload) {
-    await api.post<AuthResponse>('/auth/create-account', payload)
+    await request('/auth/create-account', { method: 'POST', body: payload })
     AuthService.syncAccessTokenFromCookie()
   }
 }

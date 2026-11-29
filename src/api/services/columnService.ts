@@ -1,9 +1,8 @@
 import type { initialColumnProps } from '../../types/initialColumnProps'
-import api from '../axios'
+import { request } from '../request'
 
 export class columnService {
-  static async getColumns(projectId: string): Promise<initialColumnProps[]> {
-    const { data } = await api.get(`/columns?projectId=${projectId}`)
-    return data
+  static async getColumns(projectId: string) {
+    return request<initialColumnProps[]>('/columns', { params: { projectId } })
   }
 }
