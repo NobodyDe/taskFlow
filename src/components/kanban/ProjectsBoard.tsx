@@ -18,6 +18,7 @@ import { useProjects } from '../../hooks/queries/useProjects'
 import { useAuthStore } from '../../stores/useAuthStore'
 import { useUpdateProject } from '../../hooks/mutation/useProjectMutation'
 import { useBoardStore } from '../../stores/useBoardStore'
+import { SidebarTrigger } from '@/components/ui/sidebar'
 
 const mockMembers = ['LM', 'CT']
 
@@ -282,9 +283,12 @@ export default function ProjectsBoard() {
       {/* Header */}
       <header className="flex-shrink-0 px-8 pt-8 pb-6 border-b border-[#1a1a1a]">
         <div className="flex items-center justify-between mb-6">
-          <div>
-            <h1 className="text-white text-2xl font-semibold tracking-tight mb-1">{`Olá ${user?.first_name}`}</h1>
-            <p className="text-[#666] text-sm">No que vamos trabalhar hoje?</p>
+          <div className="flex items-start gap-3">
+            <SidebarTrigger className="mt-1 text-muted-foreground hover:bg-sidebar-accent hover:text-foreground" />
+            <div>
+              <h1 className="text-white text-2xl font-semibold tracking-tight mb-1">{`Olá ${user?.first_name}`}</h1>
+              <p className="text-[#666] text-sm">No que vamos trabalhar hoje?</p>
+            </div>
           </div>
 
           <button className="flex items-center gap-2 px-4 py-2.5 bg-white hover:bg-[#e8e8e8] rounded-lg text-black text-sm font-semibold transition-colors">
