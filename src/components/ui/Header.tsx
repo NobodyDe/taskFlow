@@ -1,7 +1,7 @@
-import { ChevronDown, Filter, Menu, Plus, Search } from 'lucide-react'
+import { ChevronDown, Filter, Plus, Search } from 'lucide-react'
 import { typograph } from './typograph'
 import { useState } from 'react'
-import { useSidebarStore } from '../../stores/useSidebarStore'
+import { SidebarTrigger } from './sidebar'
 
 const filterOptions: { value: string; label: string }[] = [
   { value: 'all', label: 'Todos' },
@@ -25,17 +25,10 @@ export default function Header() {
 
   const selectedFilter = filterOptions.find((f) => f.value === filterPriority)
 
-  const toggleSidebar = useSidebarStore((state) => state.toggleSidebarOpen)
-
   return (
     <header className="flex items-center gap-4 h-22 px-8 justify-between border-b border-border">
       <div className="flex gap-4 items-center">
-        <button
-          onClick={() => toggleSidebar()}
-          className="text-[#444] cursor-pointer rounded-lg p-2 hover:text-[#888] hover:bg-border transition-colors "
-        >
-          <Menu size={16} />
-        </button>
+        <SidebarTrigger className="text-muted-foreground hover:bg-sidebar-accent hover:text-foreground" />
         <div>
           <div className="flex items-center gap-2">
             <span className={typograph({ size: 'xs', color: 'detail' })}>Projetos</span>

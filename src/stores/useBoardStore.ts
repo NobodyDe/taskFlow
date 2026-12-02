@@ -48,7 +48,7 @@ interface BoardState {
   cards: Record<string, CardProps>
   selectedCardId: string | null
   selectedProject: string | null
-  setSelectedProject: (id: string) => void
+  setSelectedProject: (id: string | null) => void
   dispatch: (action: BoardAction) => void
 
   deleteCard: (id: string) => void
