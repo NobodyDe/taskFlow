@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { NavLink, useLocation } from 'react-router'
 import { Bell, ChevronDown, Plus, SlidersHorizontal } from 'lucide-react'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import {
@@ -10,7 +11,6 @@ import {
   SidebarMenuSkeleton,
 } from '@/components/ui/sidebar'
 import { useProjects } from '@/hooks/queries/useProjects'
-import { useBoardStore } from '@/stores/useBoardStore'
 
 interface ProjectsDropdownProps {
   notificationsCount?: number
@@ -26,8 +26,8 @@ export default function ProjectsDropdown({
   onCreateProjectClick,
 }: ProjectsDropdownProps) {
   const [open, setOpen] = useState(true)
+  const { pathname } = useLocation()
   const { data: projects, isLoading } = useProjects()
-  const { selectedProject, setSelectedProject } = useBoardStore()
 
   return (
     <Collapsible open={open} onOpenChange={setOpen} className="group/collapsible">
@@ -94,20 +94,23 @@ export default function ProjectsDropdown({
 
               {!isLoading &&
                 projects?.map((project) => {
-                  const isSelected = selectedProject === project.id
+                  const projectPath = `/projects/${project.id}`
+                  const isSelected = pathname === projectPath
 
                   return (
                     <SidebarMenuItem key={project.id}>
                       <SidebarMenuButton
+                        asChild
                         isActive={isSelected}
-                        onClick={() => setSelectedProject(project.id)}
                         className="h-8 rounded-lg px-2.5 text-sm text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-accent-foreground"
                       >
-                        <span
-                          className="size-2 shrink-0 rounded-full"
-                          style={{ backgroundColor: project.color_hex }}
-                        />
-                        <span className="truncate">{project.name}</span>
+                        <NavLink to={projectPath}>
+                          <span
+                            className="size-2 shrink-0 rounded-full"
+                            style={{ backgroundColor: project.color_hex }}
+                          />
+                          <span className="truncate">{project.name}</span>
+                        </NavLink>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
                   )

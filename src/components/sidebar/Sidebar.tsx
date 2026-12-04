@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Zap } from 'lucide-react'
 import {
   Sidebar as ShadcnSidebar,
@@ -8,22 +7,12 @@ import {
   SidebarRail,
   SidebarSeparator,
 } from '@/components/ui/sidebar'
-import { useBoardStore } from '@/stores/useBoardStore'
-import NavButtons, { type NavItemId } from './components/NavButtons'
+import NavButtons from './components/NavButtons'
+import WorkspaceNav from './components/WorkspaceNav'
 import ProjectsDropdown from './components/ProjectsDropdown'
 import ProfileButton from './components/ProfileButton'
 
 export default function Sidebar() {
-  const [activeNav, setActiveNav] = useState<NavItemId>('overview')
-  const setSelectedProject = useBoardStore((state) => state.setSelectedProject)
-
-  function handleSelectNav(id: NavItemId) {
-    setActiveNav(id)
-    if (id === 'overview') {
-      setSelectedProject(null)
-    }
-  }
-
   return (
     <ShadcnSidebar collapsible="icon" className="border-r border-sidebar-border bg-sidebar">
       <SidebarHeader className="border-b border-sidebar-border px-3 py-4">
@@ -39,7 +28,9 @@ export default function Sidebar() {
       </SidebarHeader>
 
       <SidebarContent className="gap-2 py-2">
-        <NavButtons activeItem={activeNav} onSelect={handleSelectNav} />
+        <NavButtons />
+        <SidebarSeparator className="mx-3 bg-sidebar-border" />
+        <WorkspaceNav />
         <SidebarSeparator className="mx-3 bg-sidebar-border" />
         <ProjectsDropdown />
       </SidebarContent>
